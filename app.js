@@ -3,9 +3,12 @@ const S=['Comptabilité approfondie','Droit fiscal','Finance d’entreprise','Dr
 const fresh=()=>({version:1,xp:0,bank:DEMO,records:{},exams:[],badges:[]});
 let st=fresh();try{let x=JSON.parse(localStorage.getItem(K));if(x&&x.version===1)st=x}catch{}
 st.bank=[...new Map([...DEMO,...st.bank].map(q=>[q.id,q])).values()];
+const retired=new Set(["c1","c2","c3","c4","f1","f2","f3","a1","a2","a3","d1","d2","d3"]);
+function cleanBank(){st.bank=st.bank.filter(q=>!retired.has(q.id));for(const id of retired)delete st.records[id]}
+cleanBank();try{localStorage.setItem(K,JSON.stringify(st))}catch{}
 const $=id=>document.getElementById(id),v=$('view'),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let queue=[],pos=0,score=0,streak=0,mode='',locked=false,earned=0,review=[];
-function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch{alert('Stockage indisponible : exporte ta sauvegarde.')}hero()}
+function save(){cleanBank();try{localStorage.setItem(K,JSON.stringify(st))}catch{alert('Stockage indisponible : exporte ta sauvegarde.')}hero()}
 function hero(){let l=1+Math.floor(st.xp/200),g=l>=15?'Expert':l>=8?'Maître':l>=4?'Confirmé':'Apprenti';$('hero').innerHTML='<section><small>'+g+' • Niveau '+l+'</small><h2>⚡ '+st.xp+' XP</h2><progress max="200" value="'+st.xp%200+'"></progress><small>'+ (200-st.xp%200)+' XP avant le niveau suivant</small></section>'}
 function buttons(items){v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>items[+b.dataset.i]())}
 function menu(title,items){v.innerHTML='<h2>'+esc(title)+'</h2>'+items.map(([t],i)=>'<button data-i="'+i+'">'+esc(t)+'</button>').join('');buttons(items.map(x=>x[1]))}
